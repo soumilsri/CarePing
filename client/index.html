@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CarePing Onboarding</title>
+    <style>
+      body { font-family: Arial, sans-serif; max-width: 640px; margin: 40px auto; padding: 0 12px; }
+      h1 { margin-bottom: 4px; }
+      p { color: #444; }
+      form { display: grid; gap: 10px; margin-top: 16px; }
+      input, button { font-size: 16px; padding: 10px; }
+      button { cursor: pointer; }
+      #status { margin-top: 14px; white-space: pre-wrap; }
+    </style>
+  </head>
+  <body>
+    <h1>CarePing Onboarding</h1>
+    <p>Register parent + medicine timings. Parent gets WhatsApp activation.</p>
+
+    <form id="onboardForm">
+      <input name="parent_name" placeholder="Parent name" required />
+      <input name="parent_phone" placeholder="Parent WhatsApp phone (+91...)" required />
+      <input name="child_phone" placeholder="Child phone (+91...)" required />
+      <input name="morning_time" placeholder="Morning time (HH:MM)" value="09:00" required />
+      <button type="submit">Create CarePing</button>
+    </form>
+
+    <div id="status"></div>
+
+    <script>
+      const form = document.getElementById("onboardForm");
+      const status = document.getElementById("status");
+
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const data = new FormData(form);
+        const payload = Object.fromEntries(data.entries());
+        status.textContent = "Submitting...";
+
+        try {
+          const response = await fetch("http://localhost:8081/onboarding", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
+          });
+          const body = await response.json();
+          status.textContent = JSON.stringify(body, null, 2);
+        } catch (error) {
+          status.textContent = `Error: ${error.message}`;
+        }
+      });
+    </script>
+  </body>
+</html>

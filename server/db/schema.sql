@@ -1,0 +1,17 @@
+CREATE TABLE IF NOT EXISTS users (
+  id SERIAL PRIMARY KEY,
+  parent_name VARCHAR(120) NOT NULL,
+  parent_phone VARCHAR(32) UNIQUE NOT NULL,
+  child_phone VARCHAR(32) NOT NULL,
+  morning_time VARCHAR(5) NOT NULL,
+  is_active BOOLEAN NOT NULL DEFAULT FALSE,
+  created_at TIMESTAMP NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS checkins (
+  id SERIAL PRIMARY KEY,
+  user_id INT NOT NULL REFERENCES users(id),
+  scheduled_at TIMESTAMP NOT NULL,
+  status VARCHAR(16) NOT NULL DEFAULT 'pending',
+  responded_at TIMESTAMP NULL
+);
